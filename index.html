@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>가연공인중개사사무소 — AI 계약분석 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f3ee;
+  --bg2: #eceae3;
+  --surface: #ffffff;
+  --border: #d8d4c8;
+  --border2: #c8c4b8;
+  --text: #1a1814;
+  --text2: #5a5650;
+  --text3: #8a8680;
+  --accent: #2d5a3d;
+  --accent2: #1e3d2a;
+  --accent-light: #e8f0ea;
+  --gold: #8b6914;
+  --gold-light: #f5f0e0;
+  --red: #8b2020;
+  --red-light: #faeaea;
+  --blue: #1a3a5c;
+  --blue-light: #e8f0f8;
+  --radius: 8px;
+  --radius-lg: 14px;
+  --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* HEADER */
+.header {
+  background: var(--accent2);
+  color: #fff;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 58px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+.header-logo {
+  font-family: 'Noto Serif KR', serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  color: #fff;
+}
+.header-logo span { color: #a8d4b4; font-size: 12px; font-family: 'Noto Sans KR'; font-weight: 300; margin-left: 10px; opacity: 0.8; }
+.header-nav { display: flex; gap: 4px; }
+.nav-btn {
+  padding: 6px 14px;
+  border: none;
+  background: transparent;
+  color: rgba(255,255,255,0.7);
+  font-size: 13px;
+  font-family: 'Noto Sans KR';
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.nav-btn:hover { background: rgba(255,255,255,0.1); color: #fff; }
+.nav-btn.active { background: rgba(255,255,255,0.15); color: #fff; font-weight: 500; }
+
+/* LAYOUT */
+.main { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem; }
+.page { display: none; }
+.page.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--border);
+}
+.card-icon {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.card-icon.green { background: var(--accent-light); }
+.card-icon.gold { background: var(--gold-light); }
+.card-icon.blue { background: var(--blue-light); }
+.card-icon.red { background: var(--red-light); }
+.card-title { font-size: 15px; font-weight: 700; color: var(--text); }
+.card-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+
+/* FORMS */
+label { font-size: 12px; font-weight: 500; color: var(--text2); display: block; margin-bottom: 5px; }
+input[type=text], input[type=date], input[type=number], select, textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-family: 'Noto Sans KR';
+  color: var(--text);
+  background: var(--surface);
+  transition: border-color 0.15s;
+  margin-bottom: 12px;
+}
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+textarea { resize: vertical; min-height: 90px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.form-row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+.form-group { margin-bottom: 0; }
+.form-group label { margin-bottom: 5px; }
+.form-group input, .form-group select, .form-group textarea { margin-bottom: 0; }
+
+/* BUTTONS */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 20px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'Noto Sans KR';
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  width: 100%;
+  justify-content: center;
+  padding: 12px;
+  font-size: 14px;
+}
+.btn-primary:hover { background: var(--accent2); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-outline {
+  background: transparent;
+  color: var(--text2);
+  border: 1px solid var(--border2);
+}
+.btn-outline:hover { background: var(--bg2); color: var(--text); }
+.btn-gold {
+  background: var(--gold);
+  color: #fff;
+  width: 100%;
+  justify-content: center;
+  padding: 12px;
+  font-size: 14px;
+}
+.btn-gold:hover { background: #7a5c10; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+/* UPLOAD */
+.upload-zone {
+  border: 1.5px dashed var(--border2);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s;
+  margin-bottom: 12px;
+}
+.upload-zone:hover { border-color: var(--accent); background: var(--accent-light); }
+.upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+.upload-zone input { display: none; }
+.upload-zone p { font-size: 13px; color: var(--text3); margin-top: 6px; }
+.upload-icon { font-size: 28px; }
+.file-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.file-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 12px;
+  background: var(--bg);
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  font-size: 12px;
+}
+.file-item-name { color: var(--text); font-weight: 500; }
+.file-item-size { color: var(--text3); }
+.del-btn { background: none; border: none; cursor: pointer; color: var(--text3); font-size: 14px; }
+.del-btn:hover { color: var(--red); }
+
+/* RESULT */
+.result-section { margin-top: 1.25rem; display: none; }
+.result-section.visible { display: block; }
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-lg);
+}
+.result-header {
+  background: var(--accent2);
+  color: #fff;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.result-header h3 { font-size: 14px; font-weight: 500; }
+.result-actions { display: flex; gap: 8px; }
+.result-body { padding: 1.5rem; }
+.result-tabs { display: flex; gap: 2px; margin-bottom: 1.25rem; background: var(--bg); padding: 3px; border-radius: 8px; }
+.result-tab {
+  flex: 1; padding: 7px; text-align: center;
+  font-size: 12px; font-weight: 500;
+  border: none; background: transparent;
+  color: var(--text3); cursor: pointer;
+  border-radius: 6px; transition: all 0.15s;
+  font-family: 'Noto Sans KR';
+}
+.result-tab.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+.result-panel { display: none; }
+.result-panel.active { display: block; }
+.analysis-block {
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  border-left: 3px solid;
+}
+.analysis-block.info { background: var(--blue-light); border-color: var(--blue); }
+.analysis-block.warn { background: var(--gold-light); border-color: var(--gold); }
+.analysis-block.danger { background: var(--red-light); border-color: var(--red); }
+.analysis-block.ok { background: var(--accent-light); border-color: var(--accent); }
+.block-title { font-size: 12px; font-weight: 700; margin-bottom: 6px; }
+.block-title.info { color: var(--blue); }
+.block-title.warn { color: var(--gold); }
+.block-title.danger { color: var(--red); }
+.block-title.ok { color: var(--accent); }
+.block-body { font-size: 13px; color: var(--text); line-height: 1.8; white-space: pre-wrap; }
+.clause-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  font-size: 13px;
+  line-height: 2;
+  white-space: pre-wrap;
+  font-family: 'Noto Serif KR', serif;
+  color: var(--text);
+}
+.steps { display: flex; flex-direction: column; gap: 10px; }
+.step {
+  display: flex; gap: 12px;
+  padding: 12px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.step-num {
+  width: 26px; height: 26px; flex-shrink: 0;
+  background: var(--accent); color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+}
+.step-content { flex: 1; }
+.step-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+.step-desc { font-size: 12px; color: var(--text2); line-height: 1.6; }
+.step-tag {
+  display: inline-block;
+  padding: 2px 8px; border-radius: 99px;
+  font-size: 10px; font-weight: 500;
+  background: var(--gold-light); color: var(--gold);
+  margin-top: 4px;
+}
+
+/* BADGES */
+.badge {
+  display: inline-block;
+  padding: 3px 9px; border-radius: 99px;
+  font-size: 11px; font-weight: 500;
+}
+.badge-green { background: var(--accent-light); color: var(--accent); }
+.badge-gold { background: var(--gold-light); color: var(--gold); }
+.badge-red { background: var(--red-light); color: var(--red); }
+.badge-blue { background: var(--blue-light); color: var(--blue); }
+
+/* STATS */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  text-align: center;
+}
+.stat-n { font-size: 24px; font-weight: 700; color: var(--accent); font-family: 'Noto Serif KR'; }
+.stat-l { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+/* SAMPLE TAB */
+.sample-list { display: flex; flex-direction: column; gap: 8px; }
+.sample-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.sample-meta { flex: 1; }
+.sample-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.sample-info { font-size: 11px; color: var(--text3); margin-top: 2px; }
+.sample-actions { display: flex; gap: 6px; align-items: center; }
+
+/* HISTORY */
+.history-item {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--bg);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.history-item:hover { border-color: var(--accent); background: var(--accent-light); }
+.history-meta { font-size: 12px; color: var(--text3); text-align: right; }
+
+/* LOADING */
+.loading-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 999;
+  align-items: center; justify-content: center;
+  flex-direction: column;
+  gap: 16px;
+}
+.loading-overlay.visible { display: flex; }
+.loading-box {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 2rem 2.5rem;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+.loading-spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.loading-text { font-size: 14px; color: var(--text2); font-weight: 500; }
+.loading-sub { font-size: 12px; color: var(--text3); margin-top: 4px; }
+
+/* TOOLTIP / NOTICE */
+.notice {
+  background: var(--gold-light);
+  border: 1px solid #e8d89a;
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 12px;
+  color: var(--gold);
+  margin-bottom: 12px;
+  display: flex; gap: 8px; align-items: flex-start;
+}
+
+/* API KEY */
+.api-key-banner {
+  background: var(--red-light);
+  border: 1px solid #e8a0a0;
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-bottom: 1.25rem;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+}
+.api-key-banner p { font-size: 12px; color: var(--red); }
+.api-key-input { display: flex; gap: 8px; align-items: center; }
+.api-key-input input { margin-bottom: 0; flex: 1; font-family: monospace; font-size: 12px; }
+
+/* DIVIDER */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.25rem 0; }
+
+/* CHECKBOX GROUP */
+.check-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.check-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text); cursor: pointer; }
+.check-item input { width: auto; margin: 0; cursor: pointer; }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 2.5rem; color: var(--text3); font-size: 13px; }
+
+/* PROGRESS STEPS */
+.progress-bar {
+  display: flex; align-items: center; gap: 0;
+  margin-bottom: 1.5rem;
+}
+.progress-step { display: flex; align-items: center; flex: 1; }
+.ps-circle {
+  width: 28px; height: 28px; border-radius: 50%;
+  background: var(--border); color: var(--text3);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700; flex-shrink: 0;
+  transition: all 0.3s;
+}
+.ps-circle.done { background: var(--accent); color: #fff; }
+.ps-circle.active { background: var(--gold); color: #fff; }
+.ps-label { font-size: 11px; color: var(--text3); margin-left: 6px; white-space: nowrap; }
+.ps-label.active { color: var(--gold); font-weight: 500; }
+.ps-label.done { color: var(--accent); }
+.ps-line { flex: 1; height: 1px; background: var(--border); margin: 0 6px; }
+.ps-line.done { background: var(--accent); }
+
+/* RESPONSIVE */
+@media (max-width: 640px) {
+  .form-row, .form-row3 { grid-template-columns: 1fr; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .header-nav .nav-btn span { display: none; }
+  .main { padding: 1rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADING OVERLAY -->
+<div class="loading-overlay" id="loading">
+  <div class="loading-box">
+    <div class="loading-spinner"></div>
+    <div class="loading-text" id="loading-text">AI가 분석 중입니다...</div>
+    <div class="loading-sub" id="loading-sub">서류와 계약 정보를 종합 검토하고 있습니다</div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-logo">
+    가연공인중개사사무소
+    <span>AI 계약분석 시스템</span>
+  </div>
+  <div class="header-nav">
+    <button class="nav-btn active" onclick="goPage('analyze')" id="nav-analyze">🔍 <span>물건분석</span></button>
+    <button class="nav-btn" onclick="goPage('clause')" id="nav-clause">📝 <span>특약작성</span></button>
+    <button class="nav-btn" onclick="goPage('samples')" id="nav-samples">📂 <span>샘플관리</span></button>
+    <button class="nav-btn" onclick="goPage('history')" id="nav-history">🕘 <span>이력</span></button>
+    <button class="nav-btn" onclick="goPage('settings')" id="nav-settings">⚙️ <span>설정</span></button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ========== PAGE: ANALYZE ========== -->
+<div class="page active" id="page-analyze">
+
+  <div id="api-banner" class="api-key-banner" style="display:none;">
+    <p>⚠️ API 키를 설정해야 AI 분석이 작동합니다. 설정 탭에서 Anthropic API 키를 입력해주세요.</p>
+    <button class="btn btn-outline btn-sm" onclick="goPage('settings')">설정하기</button>
+  </div>
+
+  <!-- 진행 표시 -->
+  <div class="progress-bar" id="progress-bar">
+    <div class="progress-step">
+      <div class="ps-circle active" id="ps1">1</div>
+      <div class="ps-label active" id="pl1">기본정보</div>
+    </div>
+    <div class="ps-line" id="pline1"></div>
+    <div class="progress-step">
+      <div class="ps-circle" id="ps2">2</div>
+      <div class="ps-label" id="pl2">서류업로드</div>
+    </div>
+    <div class="ps-line" id="pline2"></div>
+    <div class="progress-step">
+      <div class="ps-circle" id="ps3">3</div>
+      <div class="ps-label" id="pl3">AI분석</div>
+    </div>
+    <div class="ps-line" id="pline3"></div>
+    <div class="progress-step">
+      <div class="ps-circle" id="ps4">4</div>
+      <div class="ps-label" id="pl4">특약생성</div>
+    </div>
+  </div>
+
+  <!-- STEP 1: 기본 정보 -->
+  <div class="card" id="step1-card">
+    <div class="card-header">
+      <div class="card-icon green">🏠</div>
+      <div>
+        <div class="card-title">물건 기본 정보</div>
+        <div class="card-sub">계약할 부동산 정보를 입력해주세요</div>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>물건 유형 *</label>
+        <select id="prop-type" onchange="onTypeChange()">
+          <option value="">선택하세요</option>
+          <optgroup label="토지">
+            <option value="토지-답">토지 — 답 (논)</option>
+            <option value="토지-전">토지 — 전 (밭)</option>
+            <option value="토지-임야">토지 — 임야</option>
+            <option value="토지-대지">토지 — 대지</option>
+            <option value="토지-잡종지">토지 — 잡종지</option>
+            <option value="토지-기타">토지 — 기타</option>
+          </optgroup>
+          <optgroup label="주거용">
+            <option value="주거-아파트">아파트 매매</option>
+            <option value="주거-빌라">빌라/연립 매매</option>
+            <option value="주거-단독주택">단독주택 매매</option>
+            <option value="주거-원룸">원룸/다가구</option>
+          </optgroup>
+          <optgroup label="임대">
+            <option value="임대-전세">전세</option>
+            <option value="임대-월세">월세</option>
+          </optgroup>
+          <optgroup label="상업용">
+            <option value="상업-상가">상가 매매/임대</option>
+            <option value="상업-건물">건물 매매</option>
+            <option value="상업-공장">공장/창고</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>거래 유형 *</label>
+        <select id="deal-type">
+          <option value="매매">매매</option>
+          <option value="전세">전세</option>
+          <option value="월세">월세</option>
+          <option value="임대">임대</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>소재지 주소 *</label>
+        <input type="text" id="prop-address" placeholder="예: 경남 양산시 ○○읍 ○○리 123번지" />
+      </div>
+      <div class="form-group">
+        <label>지번 (토지의 경우)</label>
+        <input type="text" id="prop-jibun" placeholder="예: 123-4" />
+      </div>
+    </div>
+
+    <!-- 토지 전용 필드 -->
+    <div id="land-fields" style="display:none;">
+      <div class="form-row3" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label>지목</label>
+          <select id="land-jimok">
+            <option value="답">답 (논)</option>
+            <option value="전">전 (밭)</option>
+            <option value="임야">임야</option>
+            <option value="대">대 (대지)</option>
+            <option value="잡종지">잡종지</option>
+            <option value="과수원">과수원</option>
+            <option value="목장용지">목장용지</option>
+            <option value="기타">기타</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>면적 (㎡)</label>
+          <input type="number" id="land-area" placeholder="예: 1500" />
+        </div>
+        <div class="form-group">
+          <label>용도지역</label>
+          <select id="land-zone">
+            <option value="">선택/불명">선택/불명</option>
+            <option value="농림지역">농림지역</option>
+            <option value="관리지역-계획">관리지역 (계획)</option>
+            <option value="관리지역-생산">관리지역 (생산)</option>
+            <option value="관리지역-보전">관리지역 (보전)</option>
+            <option value="자연환경보전지역">자연환경보전지역</option>
+            <option value="도시지역-주거">도시지역 (주거)</option>
+            <option value="도시지역-상업">도시지역 (상업)</option>
+            <option value="도시지역-공업">도시지역 (공업)</option>
+            <option value="도시지역-녹지">도시지역 (녹지)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="form-group">
+          <label>농지 취득자격 여부</label>
+          <select id="land-agri">
+            <option value="불명">확인 필요</option>
+            <option value="농업인">매수인이 농업인</option>
+            <option value="비농업인">매수인이 비농업인</option>
+            <option value="법인">법인</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>현재 경작 여부</label>
+          <select id="land-farm">
+            <option value="경작중">경작 중</option>
+            <option value="휴경">휴경 중</option>
+            <option value="불명">확인 필요</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>매매가 / 보증금 *</label>
+        <input type="text" id="prop-price" placeholder="예: 2억 5천만원 또는 250,000,000" />
+      </div>
+      <div class="form-group">
+        <label>월세 (해당 시)</label>
+        <input type="text" id="prop-monthly" placeholder="예: 월 80만원" />
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>계약일</label>
+        <input type="date" id="prop-contract-date" />
+      </div>
+      <div class="form-group">
+        <label>잔금일 / 입주예정일</label>
+        <input type="date" id="prop-balance-date" />
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>매도인 / 임대인</label>
+      <input type="text" id="prop-seller" placeholder="성명 (예: 홍길동)" />
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>매수인 / 임차인</label>
+      <input type="text" id="prop-buyer" placeholder="성명 (예: 김철수)" />
+    </div>
+
+    <div class="form-group">
+      <label>특이사항 / 추가 메모</label>
+      <textarea id="prop-memo" placeholder="예: 현 세입자 거주 중(퇴거 예정일 4/30), 지상 창고 포함 여부 미결, 도로 접면 여부 확인 필요..."></textarea>
+    </div>
+  </div>
+
+  <!-- STEP 2: 서류 업로드 -->
+  <div class="card" id="step2-card">
+    <div class="card-header">
+      <div class="card-icon gold">📄</div>
+      <div>
+        <div class="card-title">관련 서류 업로드</div>
+        <div class="card-sub">등기부등본, 토지대장, 건축물대장 등 PDF/이미지 업로드 (선택)</div>
+      </div>
+    </div>
+
+    <div class="notice">⚠️ 서류는 AI 분석에만 사용되며 저장되지 않습니다. 민감정보가 포함된 경우 업로드 전 확인하세요.</div>
+
+    <div class="upload-zone" id="doc-drop" onclick="document.getElementById('doc-input').click()">
+      <div class="upload-icon">📋</div>
+      <p>등기부등본 · 토지대장 · 건축물대장 · 토지이용계획확인서<br>
+      <span style="font-size:11px;">PDF, JPG, PNG 지원 · 드래그 또는 클릭</span></p>
+      <input type="file" id="doc-input" multiple accept=".pdf,.jpg,.jpeg,.png" onchange="handleDocUpload(event)" />
+    </div>
+
+    <div id="doc-file-list" class="file-list"></div>
+
+    <div id="doc-type-guide" style="display:none; margin-top:12px;">
+      <div style="font-size:12px; font-weight:500; color:var(--text2); margin-bottom:8px;">📌 추천 서류 체크리스트</div>
+      <div id="doc-checklist" class="check-group"></div>
+    </div>
+  </div>
+
+  <!-- ANALYZE BUTTON -->
+  <button class="btn btn-primary" onclick="runAnalysis()" id="analyze-btn">
+    🔍 AI 종합 분석 시작
+  </button>
+
+  <!-- RESULT -->
+  <div class="result-section" id="result-section">
+    <div class="result-card">
+      <div class="result-header">
+        <h3 id="result-title">분석 결과</h3>
+        <div class="result-actions">
+          <button class="btn btn-outline btn-sm" onclick="copyResult()" style="color:#fff;border-color:rgba(255,255,255,0.3);">📋 복사</button>
+          <button class="btn btn-outline btn-sm" onclick="saveToHistory()" style="color:#fff;border-color:rgba(255,255,255,0.3);">💾 저장</button>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="result-tabs">
+          <button class="result-tab active" onclick="switchResultTab('summary')">📊 종합요약</button>
+          <button class="result-tab" onclick="switchResultTab('conditions')">⚠️ 필요조건</button>
+          <button class="result-tab" onclick="switchResultTab('tax')">💰 세금분석</button>
+          <button class="result-tab" onclick="switchResultTab('process')">📋 계약절차</button>
+          <button class="result-tab" onclick="switchResultTab('clause')">✍️ 특약(초안)</button>
+        </div>
+        <div id="tab-summary" class="result-panel active"></div>
+        <div id="tab-conditions" class="result-panel"></div>
+        <div id="tab-tax" class="result-panel"></div>
+        <div id="tab-process" class="result-panel"></div>
+        <div id="tab-clause" class="result-panel"></div>
+      </div>
+    </div>
+    <button class="btn btn-gold" style="margin-top:12px;" onclick="goToClauseWithData()">
+      ✍️ 이 분석 기반으로 특약 정식 작성하기
+    </button>
+  </div>
+</div>
+
+<!-- ========== PAGE: CLAUSE ========== -->
+<div class="page" id="page-clause">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon green">✍️</div>
+      <div>
+        <div class="card-title">특약 작성</div>
+        <div class="card-sub">등록된 샘플을 학습해 내 스타일로 특약을 자동 작성합니다</div>
+      </div>
+    </div>
+
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>물건 유형</label>
+        <select id="c-type" onchange="updateClauseSampleTip()">
+          <option value="토지">토지</option>
+          <option value="주거">아파트/주거 매매</option>
+          <option value="임대">전세/월세</option>
+          <option value="상가">상가/건물</option>
+          <option value="공장">공장/창고</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>주소</label>
+        <input type="text" id="c-address" placeholder="물건 주소" />
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>매매가 / 보증금</label>
+        <input type="text" id="c-price" placeholder="예: 2억 5천만원" />
+      </div>
+      <div class="form-group">
+        <label>월세 (해당 시)</label>
+        <input type="text" id="c-monthly" placeholder="예: 월 80만원" />
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>계약일</label>
+        <input type="date" id="c-date" />
+      </div>
+      <div class="form-group">
+        <label>잔금일</label>
+        <input type="date" id="c-balance" />
+      </div>
+    </div>
+
+    <div style="margin-bottom:12px;">
+      <label>포함할 특약 항목</label>
+      <div class="check-group" id="clause-checks">
+        <label class="check-item"><input type="checkbox" value="융자/근저당" checked> 융자·근저당</label>
+        <label class="check-item"><input type="checkbox" value="수리·보수" checked> 수리·보수</label>
+        <label class="check-item"><input type="checkbox" value="명도·퇴거"> 명도·퇴거</label>
+        <label class="check-item"><input type="checkbox" value="옵션·가전"> 옵션·가전</label>
+        <label class="check-item"><input type="checkbox" value="전입신고·확정일자"> 전입신고·확정일자</label>
+        <label class="check-item"><input type="checkbox" value="관리비정산"> 관리비 정산</label>
+        <label class="check-item"><input type="checkbox" value="농지취득자격"> 농지취득자격(토지)</label>
+        <label class="check-item"><input type="checkbox" value="계약해제조건"> 계약해제 조건</label>
+        <label class="check-item"><input type="checkbox" value="세금부담"> 세금 부담 명시</label>
+      </div>
+    </div>
+
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>추가 요청사항 (자유 입력)</label>
+      <textarea id="c-extra" placeholder="예: 잔금 전 도배장판 완료 조건, 지상 창고 철거 조건, 농지원부 제출 기한 등..."></textarea>
+    </div>
+
+    <div id="clause-sample-tip" class="notice">💡 샘플 탭에서 과거 특약을 등록하면 내 스타일로 작성됩니다.</div>
+
+    <button class="btn btn-primary" onclick="generateClause()">✍️ 특약 자동 작성</button>
+  </div>
+
+  <div class="result-section" id="clause-result-section">
+    <div class="result-card">
+      <div class="result-header">
+        <h3>작성된 특약</h3>
+        <div class="result-actions">
+          <button class="btn btn-outline btn-sm" onclick="copyClause()" style="color:#fff;border-color:rgba(255,255,255,0.3);">📋 복사</button>
+        </div>
+      </div>
+      <div class="result-body">
+        <div id="clause-output" class="clause-box"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: SAMPLES ========== -->
+<div class="page" id="page-samples">
+  <div class="stats-row" id="sample-stats">
+    <div class="stat-card"><div class="stat-n" id="s-total">0</div><div class="stat-l">총 샘플</div></div>
+    <div class="stat-card"><div class="stat-n" id="s-types">0</div><div class="stat-l">물건 유형</div></div>
+    <div class="stat-card"><div class="stat-n" id="s-chars">0</div><div class="stat-l">총 글자수</div></div>
+    <div class="stat-card"><div class="stat-n" id="s-recent">-</div><div class="stat-l">최근 등록</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon gold">📂</div>
+      <div>
+        <div class="card-title">샘플 특약 등록</div>
+        <div class="card-sub">과거 계약서에서 특약 내용을 등록하면 AI가 내 스타일을 학습합니다</div>
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>물건 유형</label>
+        <select id="s-type">
+          <option value="토지">토지</option>
+          <option value="주거">아파트/주거</option>
+          <option value="임대">전세/월세</option>
+          <option value="상가">상가/건물</option>
+          <option value="공장">공장/창고</option>
+          <option value="기타">기타</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>샘플 이름</label>
+        <input type="text" id="s-name" placeholder="예: 농지 매매 표준, 아파트 전세 기본형..." />
+      </div>
+    </div>
+    <div class="upload-zone" onclick="document.getElementById('s-file').click()">
+      <div class="upload-icon">📄</div>
+      <p>파일 업로드 또는 아래에 직접 붙여넣기<br><span style="font-size:11px;">txt 파일 지원</span></p>
+      <input type="file" id="s-file" accept=".txt" onchange="handleSampleFile(event)" />
+    </div>
+    <div class="form-group" style="margin-bottom:12px;">
+      <label>특약 내용 직접 입력</label>
+      <textarea id="s-content" placeholder="계약서에서 특약 부분을 복사해서 붙여넣어 주세요..." rows="6"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="addSample()">샘플 등록</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon green">📋</div>
+      <div>
+        <div class="card-title">등록된 샘플 목록</div>
+      </div>
+    </div>
+    <div id="sample-list-el">
+      <div class="empty">등록된 샘플이 없습니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: HISTORY ========== -->
+<div class="page" id="page-history">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon blue">🕘</div>
+      <div>
+        <div class="card-title">분석 이력</div>
+        <div class="card-sub">과거 분석 결과를 다시 확인하거나 불러옵니다</div>
+      </div>
+    </div>
+    <div id="history-list-el">
+      <div class="empty">저장된 이력이 없습니다.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== PAGE: SETTINGS ========== -->
+<div class="page" id="page-settings">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon green">🔑</div>
+      <div>
+        <div class="card-title">Anthropic API 키 설정</div>
+        <div class="card-sub">AI 분석 기능을 사용하려면 API 키가 필요합니다</div>
+      </div>
+    </div>
+    <div class="notice">⚠️ API 키는 이 브라우저(로컬스토리지)에만 저장됩니다. 타인과 공유하거나 공용 PC에서 사용 시 주의하세요.</div>
+    <label>Anthropic API Key</label>
+    <input type="text" id="api-key-input" placeholder="sk-ant-..." style="font-family:monospace;" />
+    <div style="display:flex;gap:8px;margin-bottom:12px;">
+      <button class="btn btn-primary" onclick="saveApiKey()" style="flex:1;">저장</button>
+      <button class="btn btn-outline" onclick="clearApiKey()" style="flex:0.3;">초기화</button>
+    </div>
+    <div id="api-status" style="font-size:12px;color:var(--text3);"></div>
+    <hr class="divider">
+    <p style="font-size:12px;color:var(--text2);line-height:1.8;">
+      <strong>API 키 발급 방법:</strong><br>
+      1. <a href="https://console.anthropic.com" target="_blank" style="color:var(--accent);">console.anthropic.com</a> 접속<br>
+      2. 회원가입 및 로그인<br>
+      3. API Keys 메뉴 → Create Key<br>
+      4. 발급된 키(sk-ant-로 시작)를 위에 입력
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon gold">🏢</div>
+      <div>
+        <div class="card-title">사무소 정보</div>
+        <div class="card-sub">특약에 자동으로 포함될 사무소 정보</div>
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>사무소 상호</label>
+        <input type="text" id="office-name" placeholder="가연공인중개사사무소" />
+      </div>
+      <div class="form-group">
+        <label>대표 공인중개사</label>
+        <input type="text" id="office-agent" placeholder="성명" />
+      </div>
+    </div>
+    <div class="form-row" style="margin-bottom:12px;">
+      <div class="form-group">
+        <label>전화번호</label>
+        <input type="text" id="office-tel" placeholder="055-000-0000" />
+      </div>
+      <div class="form-group">
+        <label>등록번호</label>
+        <input type="text" id="office-reg" placeholder="중개사 등록번호" />
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="saveOfficeInfo()">저장</button>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div class="card-icon red">🗑️</div>
+      <div>
+        <div class="card-title">데이터 관리</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-outline" onclick="clearHistory()">이력 전체 삭제</button>
+      <button class="btn btn-outline" onclick="clearSamples()">샘플 전체 삭제</button>
+      <button class="btn btn-outline" style="color:var(--red);border-color:var(--red);" onclick="clearAll()">전체 초기화</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+// ─── STATE ────────────────────────────────────────────────────
+let samples = JSON.parse(localStorage.getItem('gayeon_samples') || '[]');
+let historyData = JSON.parse(localStorage.getItem('gayeon_history') || '[]');
+let apiKey = localStorage.getItem('gayeon_api_key') || '';
+let officeInfo = JSON.parse(localStorage.getItem('gayeon_office') || '{}');
+let uploadedDocs = [];
+let currentAnalysis = null;
+let currentClause = '';
+
+// ─── INIT ─────────────────────────────────────────────────────
+window.onload = () => {
+  document.getElementById('api-key-input').value = apiKey;
+  if (officeInfo.name) document.getElementById('office-name').value = officeInfo.name;
+  if (officeInfo.agent) document.getElementById('office-agent').value = officeInfo.agent;
+  if (officeInfo.tel) document.getElementById('office-tel').value = officeInfo.tel;
+  if (officeInfo.reg) document.getElementById('office-reg').value = officeInfo.reg;
+  document.getElementById('prop-contract-date').value = new Date().toISOString().split('T')[0];
+  checkApiKey();
+  renderSamples();
+  renderHistory();
+  updateSampleStats();
+};
+
+// ─── NAV ──────────────────────────────────────────────────────
+function goPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+}
+
+// ─── API KEY ──────────────────────────────────────────────────
+function saveApiKey() {
+  apiKey = document.getElementById('api-key-input').value.trim();
+  localStorage.setItem('gayeon_api_key', apiKey);
+  document.getElementById('api-status').textContent = apiKey ? '✅ 저장되었습니다.' : '삭제되었습니다.';
+  checkApiKey();
+}
+function clearApiKey() {
+  apiKey = ''; localStorage.removeItem('gayeon_api_key');
+  document.getElementById('api-key-input').value = '';
+  document.getElementById('api-status').textContent = '초기화되었습니다.';
+  checkApiKey();
+}
+function checkApiKey() {
+  const banner = document.getElementById('api-banner');
+  if (!apiKey && banner) banner.style.display = 'flex';
+  else if (banner) banner.style.display = 'none';
+}
+
+// ─── OFFICE INFO ──────────────────────────────────────────────
+function saveOfficeInfo() {
+  officeInfo = {
+    name: document.getElementById('office-name').value,
+    agent: document.getElementById('office-agent').value,
+    tel: document.getElementById('office-tel').value,
+    reg: document.getElementById('office-reg').value,
+  };
+  localStorage.setItem('gayeon_office', JSON.stringify(officeInfo));
+  alert('저장되었습니다.');
+}
+
+// ─── FORM HELPERS ─────────────────────────────────────────────
+function onTypeChange() {
+  const type = document.getElementById('prop-type').value;
+  const isLand = type.startsWith('토지');
+  document.getElementById('land-fields').style.display = isLand ? 'block' : 'none';
+
+  const checklists = {
+    '토지': ['등기부등본 (토지)', '토지대장', '토지이용계획확인서', '지적도', '농지원부(해당시)', '개별공시지가확인서'],
+    '주거': ['등기부등본', '건축물대장', '토지대장', '평면도(선택)'],
+    '임대': ['등기부등본', '건축물대장', '임대차계약서(기존)'],
+    '상업': ['등기부등본', '건축물대장', '토지대장', '사업자등록증(임차인)'],
+  };
+  const key = isLand ? '토지' : type.startsWith('주거') ? '주거' : type.startsWith('임대') ? '임대' : '상업';
+  const list = checklists[key] || [];
+  const el = document.getElementById('doc-checklist');
+  el.innerHTML = list.map(d => `<label class="check-item"><input type="checkbox"> ${d}</label>`).join('');
+  document.getElementById('doc-type-guide').style.display = list.length ? 'block' : 'none';
+
+  if (type.startsWith('임대')) {
+    document.getElementById('deal-type').value = type.includes('전세') ? '전세' : '월세';
+  } else {
+    document.getElementById('deal-type').value = '매매';
+  }
+}
+
+// ─── DOC UPLOAD ───────────────────────────────────────────────
+const docDrop = document.getElementById('doc-drop');
+docDrop.addEventListener('dragover', e => { e.preventDefault(); docDrop.classList.add('dragover'); });
+docDrop.addEventListener('dragleave', () => docDrop.classList.remove('dragover'));
+docDrop.addEventListener('drop', e => {
+  e.preventDefault(); docDrop.classList.remove('dragover');
+  handleDocFiles([...e.dataTransfer.files]);
+});
+
+function handleDocUpload(e) { handleDocFiles([...e.target.files]); }
+
+function handleDocFiles(files) {
+  files.forEach(f => {
+    if (uploadedDocs.find(d => d.name === f.name)) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      uploadedDocs.push({ name: f.name, size: f.size, data: ev.target.result, type: f.type });
+      renderDocList();
+    };
+    if (f.type === 'application/pdf' || f.type.startsWith('image/')) {
+      reader.readAsDataURL(f);
+    } else {
+      reader.readAsText(f, 'utf-8');
+    }
+  });
+}
+
+function renderDocList() {
+  const el = document.getElementById('doc-file-list');
+  el.innerHTML = uploadedDocs.map((f, i) => `
+    <div class="file-item">
+      <span class="file-item-name">📄 ${f.name}</span>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <span class="file-item-size">${(f.size/1024).toFixed(1)}KB</span>
+        <button class="del-btn" onclick="removeDoc(${i})">✕</button>
+      </div>
+    </div>`).join('');
+}
+function removeDoc(i) { uploadedDocs.splice(i, 1); renderDocList(); }
+
+// ─── PROGRESS ─────────────────────────────────────────────────
+function setProgress(step) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById(`ps${i}`).className = 'ps-circle' + (i < step ? ' done' : i === step ? ' active' : '');
+    document.getElementById(`pl${i}`).className = 'ps-label' + (i < step ? ' done' : i === step ? ' active' : '');
+    if (i < 4) document.getElementById(`pline${i}`).className = 'ps-line' + (i < step ? ' done' : '');
+  });
+}
+
+// ─── LOADING ──────────────────────────────────────────────────
+function showLoading(text = 'AI가 분석 중입니다...', sub = '서류와 계약 정보를 종합 검토하고 있습니다') {
+  document.getElementById('loading-text').textContent = text;
+  document.getElementById('loading-sub').textContent = sub;
+  document.getElementById('loading').classList.add('visible');
+}
+function hideLoading() { document.getElementById('loading').classList.remove('visible'); }
+
+// ─── MAIN ANALYSIS ────────────────────────────────────────────
+async function runAnalysis() {
+  if (!apiKey) { alert('설정 탭에서 API 키를 먼저 입력해주세요.'); goPage('settings'); return; }
+  const type = document.getElementById('prop-type').value;
+  const address = document.getElementById('prop-address').value.trim();
+  const price = document.getElementById('prop-price').value.trim();
+  if (!type || !address || !price) { alert('물건 유형, 주소, 가격은 필수입니다.'); return; }
+
+  setProgress(3);
+  showLoading('AI가 서류를 분석 중입니다...', '등기부등본, 지목, 용도지역, 세금을 종합 검토하고 있습니다');
+
+  const isLand = type.startsWith('토지');
+  const jimok = isLand ? document.getElementById('land-jimok').value : '';
+  const area = isLand ? document.getElementById('land-area').value : '';
+  const zone = isLand ? document.getElementById('land-zone').value : '';
+  const agri = isLand ? document.getElementById('land-agri').value : '';
+  const farm = isLand ? document.getElementById('land-farm').value : '';
+  const dealType = document.getElementById('deal-type').value;
+  const monthly = document.getElementById('prop-monthly').value;
+  const contractDate = document.getElementById('prop-contract-date').value;
+  const balanceDate = document.getElementById('prop-balance-date').value;
+  const seller = document.getElementById('prop-seller').value;
+  const buyer = document.getElementById('prop-buyer').value;
+  const memo = document.getElementById('prop-memo').value;
+
+  const docSummary = uploadedDocs.length
+    ? `업로드된 서류: ${uploadedDocs.map(d => d.name).join(', ')}`
+    : '서류 미업로드';
+
+  const prompt = `당신은 대한민국 공인중개사 전문 AI 어시스턴트입니다.
+아래 부동산 계약 정보를 바탕으로 다음 5가지를 JSON 형식으로 분석해주세요.
+
+=== 계약 정보 ===
+- 물건 유형: ${type}
+- 거래 유형: ${dealType}
+- 주소: ${address}
+- 가격: ${price}${monthly ? ' / 월세: ' + monthly : ''}${jimok ? '\n- 지목: ' + jimok : ''}${area ? '\n- 면적: ' + area + '㎡' : ''}${zone ? '\n- 용도지역: ' + zone : ''}${agri ? '\n- 농지취득자격: ' + agri : ''}${farm ? '\n- 경작여부: ' + farm : ''}
+- 계약일: ${contractDate || '미입력'}
+- 잔금일: ${balanceDate || '미입력'}
+- 매도인: ${seller || '미입력'} / 매수인: ${buyer || '미입력'}
+- 메모: ${memo || '없음'}
+- ${docSummary}
+
+다음 JSON 구조로만 응답하세요 (다른 텍스트 없이):
+{
+  "summary": "이 거래의 핵심 요약 (3-5문장, 주요 주의사항 포함)",
+  "conditions": [
+    {"level": "danger|warn|ok|info", "title": "조건명", "content": "상세 설명 (구체적 법령, 절차 포함)"}
+  ],
+  "tax": [
+    {"name": "세금명", "payer": "매도인|매수인|양측", "rate": "세율 또는 금액", "detail": "계산 방법 및 납부 시기"}
+  ],
+  "process": [
+    {"step": 순서, "title": "단계명", "desc": "상세 내용", "tag": "기한 또는 비용 정보"}
+  ],
+  "clause": "계약서에 바로 사용할 수 있는 특약 초안 (번호 매기기, 실무 스타일)"
+}
+
+conditions에는 반드시 포함할 것:
+${isLand && (jimok === '답' || jimok === '전') ? `
+- 농지취득자격증명 필요 여부 (농지법 제8조)
+- 농업경영계획서 작성 필요 여부
+- 농지원부 확인 사항
+- 농지보전부담금 해당 여부
+- 농지전용 관련 사항
+` : ''}
+- 등기부등본상 권리관계 (근저당, 가압류, 가처분 등)
+- 거래 제한 사항
+- 실거래가 신고 의무 (거래 후 30일 이내)
+- 매수인 자격 요건
+
+tax에는 반드시 포함:
+- 취득세 (지방교육세, 농어촌특별세 포함)
+- 양도소득세 (매도인)
+- 인지세
+${isLand ? '- 농지보전부담금 (해당 시)\n- 개발부담금 (해당 시)' : ''}
+- 부가가치세 (해당 시)
+
+모든 내용은 한국어로, 공인중개사 실무 관점에서 정확하게 작성하세요.`;
+
+  try {
+    const messages = [{ role: 'user', content: prompt }];
+
+    // 이미지/PDF 첨부 처리
+    if (uploadedDocs.length > 0) {
+      const imgDocs = uploadedDocs.filter(d => d.type && d.type.startsWith('image/'));
+      if (imgDocs.length > 0) {
+        messages[0].content = [
+          ...imgDocs.map(d => ({
+            type: 'image',
+            source: { type: 'base64', media_type: d.type, data: d.data.split(',')[1] }
+          })),
+          { type: 'text', text: prompt + '\n\n위 업로드된 서류 이미지도 함께 분석해주세요.' }
+        ];
+      }
+    }
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 4000,
+        messages
+      })
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const text = data.content.map(c => c.text || '').join('');
+    const cleaned = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(cleaned);
+    currentAnalysis = parsed;
+    currentAnalysis._meta = { type, address, price, dealType, date: new Date().toLocaleDateString('ko-KR') };
+
+    hideLoading();
+    setProgress(4);
+    renderAnalysisResult(parsed);
+
+  } catch (e) {
+    hideLoading();
+    setProgress(2);
+    alert('분석 오류: ' + e.message + '\n\nAPI 키를 확인하거나 잠시 후 다시 시도해주세요.');
+  }
+}
+
+// ─── RENDER RESULT ────────────────────────────────────────────
+function renderAnalysisResult(d) {
+  document.getElementById('result-title').textContent =
+    `${d._meta?.type || ''} 분석 결과 — ${d._meta?.address || ''}`;
+
+  // Summary
+  document.getElementById('tab-summary').innerHTML = `
+    <div class="analysis-block info">
+      <div class="block-title info">📊 종합 요약</div>
+      <div class="block-body">${d.summary}</div>
+    </div>`;
+
+  // Conditions
+  document.getElementById('tab-conditions').innerHTML = (d.conditions || []).map(c => `
+    <div class="analysis-block ${c.level}">
+      <div class="block-title ${c.level}">${c.title}</div>
+      <div class="block-body">${c.content}</div>
+    </div>`).join('');
+
+  // Tax
+  document.getElementById('tab-tax').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;">
+    ${(d.tax || []).map(t => `
+      <div style="padding:12px 14px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span style="font-size:13px;font-weight:700;color:var(--text);">💰 ${t.name}</span>
+          <div style="display:flex;gap:6px;">
+            <span class="badge badge-gold">${t.rate}</span>
+            <span class="badge badge-blue">${t.payer}</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.7;">${t.detail}</div>
+      </div>`).join('')}
+    </div>`;
+
+  // Process
+  document.getElementById('tab-process').innerHTML = `
+    <div class="steps">
+    ${(d.process || []).map(p => `
+      <div class="step">
+        <div class="step-num">${p.step}</div>
+        <div class="step-content">
+          <div class="step-title">${p.title}</div>
+          <div class="step-desc">${p.desc}</div>
+          ${p.tag ? `<span class="step-tag">📅 ${p.tag}</span>` : ''}
+        </div>
+      </div>`).join('')}
+    </div>`;
+
+  // Clause
+  document.getElementById('tab-clause').innerHTML = `
+    <div class="clause-box">${d.clause || '특약 초안 없음'}</div>`;
+
+  document.getElementById('result-section').classList.add('visible');
+  document.getElementById('result-section').scrollIntoView({ behavior: 'smooth' });
+  switchResultTab('summary');
+}
+
+function switchResultTab(name) {
+  document.querySelectorAll('.result-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.result-panel').forEach(p => p.classList.remove('active'));
+  const tabs = ['summary','conditions','tax','process','clause'];
+  document.querySelectorAll('.result-tab')[tabs.indexOf(name)].classList.add('active');
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+function copyResult() {
+  if (!currentAnalysis) return;
+  const text = `=== 분석 요약 ===\n${currentAnalysis.summary}\n\n=== 특약 초안 ===\n${currentAnalysis.clause}`;
+  navigator.clipboard.writeText(text).then(() => alert('복사되었습니다.'));
+}
+
+function saveToHistory() {
+  if (!currentAnalysis) return;
+  historyData.unshift({ ...currentAnalysis, id: Date.now() });
+  if (historyData.length > 50) historyData = historyData.slice(0, 50);
+  localStorage.setItem('gayeon_history', JSON.stringify(historyData));
+  renderHistory();
+  alert('이력에 저장되었습니다.');
+}
+
+function goToClauseWithData() {
+  if (!currentAnalysis) return;
+  const m = currentAnalysis._meta || {};
+  document.getElementById('c-address').value = m.address || '';
+  document.getElementById('c-price').value = m.price || '';
+  document.getElementById('c-extra').value = currentAnalysis.clause || '';
+  goPage('clause');
+}
+
+// ─── CLAUSE GENERATION ────────────────────────────────────────
+function updateClauseSampleTip() {
+  const type = document.getElementById('c-type').value;
+  const matched = samples.filter(s => s.type === type);
+  const tip = document.getElementById('clause-sample-tip');
+  if (matched.length) {
+    tip.textContent = `💡 "${type}" 샘플 ${matched.length}개를 학습해 내 스타일로 작성합니다.`;
+  } else if (samples.length) {
+    tip.textContent = `💡 전체 샘플 ${samples.length}개를 참고해 작성합니다. ("${type}" 유형 샘플 없음)`;
+  } else {
+    tip.textContent = '💡 샘플 탭에서 과거 특약을 등록하면 내 스타일로 작성됩니다.';
+  }
+}
+
+async function generateClause() {
+  if (!apiKey) { alert('설정 탭에서 API 키를 먼저 입력해주세요.'); goPage('settings'); return; }
+  const type = document.getElementById('c-type').value;
+  const address = document.getElementById('c-address').value.trim();
+  const price = document.getElementById('c-price').value.trim();
+  if (!address || !price) { alert('주소와 가격은 필수입니다.'); return; }
+
+  const monthly = document.getElementById('c-monthly').value;
+  const date = document.getElementById('c-date').value;
+  const balance = document.getElementById('c-balance').value;
+  const extra = document.getElementById('c-extra').value;
+  const checked = [...document.querySelectorAll('#clause-checks input:checked')].map(c => c.value);
+
+  const matchedSamples = samples.filter(s => s.type === type);
+  const allSamples = matchedSamples.length ? matchedSamples : samples;
+  const sampleText = allSamples.length
+    ? allSamples.map((s, i) => `[샘플 ${i+1}: ${s.name} (${s.type})]\n${s.content}`).join('\n\n---\n\n')
+    : '(등록된 샘플 없음 — 공인중개사 실무 표준 스타일로 작성)';
+
+  showLoading('특약을 작성하고 있습니다...', '샘플 스타일을 분석해 최적화된 특약을 생성 중입니다');
+
+  const prompt = `당신은 가연공인중개사사무소 전담 특약 작성 AI입니다.
+
+아래 샘플 특약들의 문체, 어투, 구성 방식, 자주 쓰는 표현을 정확히 파악하고 그 스타일 그대로 새 계약 특약을 작성하세요.
+
+=== 샘플 특약 ===
+${sampleText}
+
+=== 새 계약 정보 ===
+- 물건 유형: ${type}
+- 주소: ${address}
+- 가격/보증금: ${price}${monthly ? '\n- 월세: ' + monthly : ''}${date ? '\n- 계약일: ' + date : ''}${balance ? '\n- 잔금일: ' + balance : ''}
+- 포함 항목: ${checked.join(', ')}
+- 추가 요청: ${extra || '없음'}
+
+=== 지침 ===
+1. 샘플의 번호 방식, 줄바꿈, 어투, 형식 그대로 따르세요
+2. 실제 계약서에 바로 붙여넣을 수 있는 완성된 형태로 작성하세요
+3. 선택된 항목을 모두 자연스럽게 포함하세요
+4. 공인중개사 실무에 맞는 정확한 표현을 사용하세요
+5. 특약 내용만 출력하고 다른 설명은 쓰지 마세요`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-opus-4-5',
+        max_tokens: 2000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    currentClause = data.content.map(c => c.text || '').join('');
+    document.getElementById('clause-output').textContent = currentClause;
+    document.getElementById('clause-result-section').classList.add('visible');
+    document.getElementById('clause-result-section').scrollIntoView({ behavior: 'smooth' });
+  } catch(e) {
+    alert('오류: ' + e.message);
+  } finally {
+    hideLoading();
+  }
+}
+
+function copyClause() {
+  navigator.clipboard.writeText(currentClause).then(() => alert('복사되었습니다.'));
+}
+
+// ─── SAMPLES ──────────────────────────────────────────────────
+function handleSampleFile(e) {
+  const f = e.target.files[0]; if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('s-content').value = ev.target.result;
+    if (!document.getElementById('s-name').value) {
+      document.getElementById('s-name').value = f.name.replace(/\.[^.]+$/, '');
+    }
+  };
+  reader.readAsText(f, 'utf-8');
+}
+
+function addSample() {
+  const type = document.getElementById('s-type').value;
+  const name = document.getElementById('s-name').value.trim();
+  const content = document.getElementById('s-content').value.trim();
+  if (!name || !content) { alert('이름과 내용을 모두 입력해주세요.'); return; }
+  samples.push({ id: Date.now(), type, name, content, date: new Date().toLocaleDateString('ko-KR') });
+  localStorage.setItem('gayeon_samples', JSON.stringify(samples));
+  document.getElementById('s-name').value = '';
+  document.getElementById('s-content').value = '';
+  renderSamples();
+  updateSampleStats();
+  alert('등록되었습니다.');
+}
+
+function deleteSample(id) {
+  if (!confirm('삭제할까요?')) return;
+  samples = samples.filter(s => s.id !== id);
+  localStorage.setItem('gayeon_samples', JSON.stringify(samples));
+  renderSamples();
+  updateSampleStats();
+}
+
+function renderSamples() {
+  const el = document.getElementById('sample-list-el');
+  if (!samples.length) { el.innerHTML = '<div class="empty">등록된 샘플이 없습니다.</div>'; return; }
+  const colorMap = { '토지':'badge-green','주거':'badge-blue','임대':'badge-gold','상가':'badge-red','공장':'badge-blue' };
+  el.innerHTML = '<div class="sample-list">' + samples.map(s => `
+    <div class="sample-item">
+      <div class="sample-meta">
+        <div class="sample-name">${s.name}</div>
+        <div class="sample-info">${s.date} · ${s.content.length.toLocaleString()}자</div>
+      </div>
+      <div class="sample-actions">
+        <span class="badge ${colorMap[s.type]||'badge-blue'}">${s.type}</span>
+        <button class="btn btn-outline btn-sm" onclick="deleteSample(${s.id})">삭제</button>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function updateSampleStats() {
+  document.getElementById('s-total').textContent = samples.length;
+  document.getElementById('s-types').textContent = new Set(samples.map(s => s.type)).size;
+  document.getElementById('s-chars').textContent = samples.reduce((a, s) => a + s.content.length, 0).toLocaleString();
+  document.getElementById('s-recent').textContent = samples.length ? samples[samples.length - 1].date.slice(5) : '-';
+  updateClauseSampleTip();
+}
+
+// ─── HISTORY ──────────────────────────────────────────────────
+function renderHistory() {
+  const el = document.getElementById('history-list-el');
+  if (!historyData.length) { el.innerHTML = '<div class="empty">저장된 이력이 없습니다.</div>'; return; }
+  el.innerHTML = historyData.map(h => `
+    <div class="history-item" onclick="loadHistory(${h.id})">
+      <div>
+        <div class="sample-name">${h._meta?.type || ''} — ${h._meta?.address || ''}</div>
+        <div class="sample-info">${h._meta?.price || ''} · ${h._meta?.dealType || ''}</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:4px;">${(h.summary||'').slice(0,60)}...</div>
+      </div>
+      <div class="history-meta">${h._meta?.date || ''}</div>
+    </div>`).join('');
+}
+
+function loadHistory(id) {
+  const h = historyData.find(x => x.id === id);
+  if (!h) return;
+  currentAnalysis = h;
+  renderAnalysisResult(h);
+  goPage('analyze');
+}
+
+// ─── DATA MANAGEMENT ──────────────────────────────────────────
+function clearHistory() {
+  if (!confirm('이력을 모두 삭제할까요?')) return;
+  historyData = []; localStorage.removeItem('gayeon_history'); renderHistory();
+}
+function clearSamples() {
+  if (!confirm('샘플을 모두 삭제할까요?')) return;
+  samples = []; localStorage.setItem('gayeon_samples', JSON.stringify(samples)); renderSamples(); updateSampleStats();
+}
+function clearAll() {
+  if (!confirm('모든 데이터를 초기화할까요? (API 키 포함)')) return;
+  localStorage.clear(); location.reload();
+}
+</script>
+</body>
+</html>
